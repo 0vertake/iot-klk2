@@ -4,7 +4,6 @@ Materijali sa vežbi, okruženje za vežbanje, rešeni zadaci iz pripreme i doda
 
 **Ukratko:** na Raspberry Pi povežeš dve komponente i napišeš Python skriptu koja preko MQTT-a prima zadatak i šalje rezultat. Kod za komponente kopiraš iz vežbi, a ti pišeš MQTT deo i petlju na kraju.
 
-> Ovo su studentski materijali, ne zvanično uputstvo. Zvanični su samo [slajdovi pripreme](PripremaK2/IoT-Priprema-Klk2.pdf). Ono što piše o organizaciji kolokvijuma je prema onome što nam je rečeno, pa proveri kod asistenta.
 
 ## 1. Kako izgleda kolokvijum
 
@@ -20,24 +19,14 @@ Materijali sa vežbi, okruženje za vežbanje, rešeni zadaci iz pripreme i doda
 | Dobijaš | Radiš sam |
 |---|---|
 | broker i skripte koje šalju zadatke (rade kod asistenta) | povezivanje komponenti |
-| materijale sa vežbi: PDF-ove i kod za komponente | spajanje koda komponenti u jednu skriptu |
+| APSOLUTNO sve materijale sa vežbi: PDF-ove i kod za komponente | spajanje koda komponenti u jednu skriptu |
 | tekst zadatka: topic-i i oblik JSON-a | `on_connect`, `on_message`, petlju i `publish` |
 
-7-segmentni displej i InfluxDB ne dolaze.
+**7-segmentni displej i InfluxDB ne dolaze.**
 
 **Bodovanje (sa slajdova):** maksimum je moguć samo ako sve komponente imaju **jedno zajedničko uzemljenje (GND)**. Gleda se i urednost.
 
-### Zadaci iz pripreme
-
-| # | Komponente | Primaš | Šalješ |
-|---|---|---|---|
-| 1 | RGB LED + keypad | `/boja/set` | `/boja/set`, retained: `{"r": 255, "g": 0, "b": 0}` |
-| 2 | UDS + LCD | `rastojanje/zadatak`: `{"target_cm": 20}` | `rastojanje/rezultat/{indeks}`: `{"target_cm": 20, "measured_cm": 21, "error_cm": 1}` |
-| 3 | LCD + IR daljinski | `matematika/zadatak`: `{"task_id": 1, "expression": "1+3"}` | `matematika/odgovor/{indeks}`: `{"task_id": 1, "answer": 4}` |
-
-Indeks se piše kao `SV12_3456`. U zadatku 2 je izmereno rastojanje manje od cilja prelazak granice.
-
-## 2. Kostur svake skripte
+## 2. BITNO Kostur svake skripte
 
 Svako rešenje ima isti oblik. Ako ovo umeš da napišeš i objasniš, menjaju se samo setup komponenti i petlja.
 
@@ -139,30 +128,7 @@ cd ~/kolokvijum && python3 zadatak1_boja.py
 
 **Nemaš Pi?** Postoji simulator [rpi-sim](https://github.com/bandjeo/rpi-sim), ali nema keypad, a ova rešenja na njemu nismo probali.
 
-## 5. Najčešće greške
-
-| Problem | Uzrok |
-|---|---|
-| `Connection refused` ili `timed out` | pogrešan IP, `localhost` umesto IP-a brokera, druga mreža ili firewall na portu 1883 |
-| poruke ne stižu | pogrešan topic: `/boja/set` i `boja/set` nisu isto |
-| greška pri `mqtt.Client()` | paho 2.x, vidi komentar u kosturu |
-| `on_message` radi, a petlja ne vidi vrednost | fali `global` |
-| boje su obrnute | RGB sa zajedničkom anodom: koristi `100 - v * 100 / 255` |
-| RGB i keypad smetaju jedno drugom | oba u vežbama koriste GPIO12, pa je crvena ovde na GPIO26 |
-| `I2C Address Error` ili prazan LCD | proveri sa `i2cdetect -y 1` da li je adresa `0x27` ili `0x3F` |
-| `TabError` | pomešani tabovi i razmaci posle kopiranja |
-
-**Pazi:** ECHO na UDS-u daje 5 V, a Pi podnosi 3.3 V. Obavezno stavi naponski razdelnik (330 Ω i 470 Ω).
-
-## 6. Pre predaje
-
-- [ ] sve komponente su na istom GND-u, a žice uredne
-- [ ] `BROKER` je IP asistentovog računara
-- [ ] u topic-u je tvoj indeks, sa donjom crtom
-- [ ] JSON ključevi su isti kao u tekstu zadatka, a brojevi nisu stringovi
-- [ ] zadatak 1 šalje sa `retain=True`
-
-## 7. Šta je gde
+## 5. Šta je gde
 
 | Folder | Sadržaj |
 |---|---|
